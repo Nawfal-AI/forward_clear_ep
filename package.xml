@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>forward_clear_ep</name>
+  <version>1.0.0</version>
+  <description>
+    Autonomous obstacle-clearing robot using RoboMaster EP with ROS 2.
+    Includes HSV-based vision detection, a state-machine motion planner,
+    and an arm/plow controller for continuous navigation and obstacle clearance.
+  </description>
+  <maintainer email="nawfal.abdulmalick@usi.ch">Nawfal Abdul Malick</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- ROS 2 core -->
+  <depend>rclpy</depend>
+
+  <!-- Messages -->
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+
+  <!-- Image transport -->
+  <depend>cv_bridge</depend>
+
+  <!-- Python libraries (declared for rosdep) -->
+  <depend>python3-opencv</depend>
+  <depend>python3-numpy</depend>
+
+  <!-- Launch -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <!-- Test dependencies -->
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
