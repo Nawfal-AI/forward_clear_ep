@@ -1,10 +1,8 @@
-<div align="center">
-
 # forward_clear_ep
 
-### Autonomous Obstacle Clearing Robot
+**Autonomous Obstacle Clearing Robot**
 
-**ROS 2 · CoppeliaSim · OpenCV · YOLOv8 · RoboMaster EP**
+ROS 2 · CoppeliaSim · OpenCV · YOLOv8 · RoboMaster EP
 
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-blue?logo=ros)](https://docs.ros.org/en/humble/)
 [![Python](https://img.shields.io/badge/Python-3.10+-yellow?logo=python)](https://www.python.org/)
@@ -13,21 +11,13 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-orange)](LICENSE)
 [![Course](https://img.shields.io/badge/Robotics%20%40%20USI-MSc%20AI-red)](https://www.usi.ch)
 
-*MSc Artificial Intelligence -- Universita della Svizzera italiana (USI)*
+MSc Artificial Intelligence, Universita della Svizzera italiana (USI)
 
----
-
-**A fully simulated, end-to-end ROS 2 robotic system that navigates a track, detects and classifies obstacles in real time using both classical CV and deep learning, physically clears them with an arm/plow, and recovers -- all without stopping.**
-
-</div>
-
----
+A fully simulated, end-to-end ROS 2 robotic system that navigates a track, detects and classifies obstacles in real time using both classical CV and deep learning, physically clears them with an arm/plow, and recovers, all without stopping.
 
 ## Demo
 
 https://github.com/user-attachments/assets/a6b439b0-0a8f-4484-856a-939e4f61c8bc
-
----
 
 ## Key Results
 
@@ -35,23 +25,21 @@ https://github.com/user-attachments/assets/a6b439b0-0a8f-4484-856a-939e4f61c8bc
 |---|---|
 | HSV detection latency | < 20 ms per frame |
 | YOLOv8 detection latency (CPU) | ~80 ms per frame |
-| Full stops during obstacle clearance | 0 -- continuous motion throughout |
+| Full stops during obstacle clearance | 0 (continuous motion throughout) |
 | Obstacle clearance success rate | 100% across all simulation runs |
-| Multi-obstacle scenarios validated | Yes -- chained AVOID-RECOVER cycles |
+| Multi-obstacle scenarios validated | Yes (chained AVOID-RECOVER cycles) |
 | Scalability to real-world depth sensors | Validated by design (drop-in topic replacement) |
-
----
 
 ## Overview
 
 This project engineers a complete autonomous robotic pipeline for a **DJI RoboMaster EP** operating inside a **CoppeliaSim** simulation over **ROS 2 Humble**.
 
-The robot drives along a white-line track, continuously scanning for coloured cubic obstacles using a real-time computer vision pipeline. On detection it triggers a lateral avoidance manoeuvre while simultaneously lowering a physical plow arm to clear the obstacle. After clearing, it recovers its heading and resumes forward motion -- with zero full stops.
+The robot drives along a white-line track, continuously scanning for coloured cubic obstacles using a real-time computer vision pipeline. On detection it triggers a lateral avoidance manoeuvre while simultaneously lowering a physical plow arm to clear the obstacle. After clearing, it recovers its heading and resumes forward motion with zero full stops.
 
 Two detection approaches were implemented and benchmarked:
 
-- **HSV colour filtering** (OpenCV) -- fast, deterministic, < 20 ms/frame, chosen for the control loop
-- **YOLOv8** -- evaluated as an alternative; generalises to unseen shapes but ~80 ms/frame on CPU, making it better suited for offline or GPU-accelerated deployments
+- **HSV colour filtering** (OpenCV): fast, deterministic, < 20 ms/frame, chosen for the control loop
+- **YOLOv8**: evaluated as an alternative; generalises to unseen shapes but ~80 ms/frame on CPU, making it better suited for offline or GPU-accelerated deployments
 
 | Capability | Technology |
 |---|---|
@@ -62,8 +50,6 @@ Two detection approaches were implemented and benchmarked:
 | Motion planning | Finite State Machine (FSM), 20 Hz control loop |
 | ROS middleware | ROS 2 Humble |
 | Language | Python 3.10 |
-
----
 
 ## System Architecture
 
@@ -87,7 +73,8 @@ CoppeliaSim Simulation
                         (FSM, 20 Hz)
 ```
 
-**Data flow:**
+Data flow:
+
 ```
 Camera frame
   --> HSV masking + contour detection
@@ -97,8 +84,6 @@ Camera frame
         --> /planner/state
           --> /arm/command + /arm/joint_target
 ```
-
----
 
 ## Computer Vision Pipeline
 
@@ -120,16 +105,14 @@ Red requires two HSV ranges (H wraps at 0/180 degrees). Morphological operations
 
 ### Alternative: YOLOv8
 
-A YOLOv8n model was evaluated on the same camera stream as a drop-in replacement for the HSV detector. It provides class-level understanding of obstacles (shape, type) but at ~4x the per-frame latency on CPU. The architecture supports swapping detectors by remapping the same output topics -- no planner changes required.
+A YOLOv8n model was evaluated on the same camera stream as a drop-in replacement for the HSV detector. It provides class-level understanding of obstacles (shape, type) but at ~4x the per-frame latency on CPU. The architecture supports swapping detectors by remapping the same output topics with no planner changes required.
 
-**Latency comparison:**
+Latency comparison:
 
 ```
 HSV filter:  |====|                   ~18 ms  <-- used in control loop
 YOLOv8 CPU:  |================|       ~80 ms
 ```
-
----
 
 ## State Machine
 
@@ -155,8 +138,6 @@ Dodge direction is chosen per-frame by comparing the obstacle centroid X coordin
 | `AVOID` | 0.12 m/s | +/- 0.25 m/s | Lowered (0 deg) |
 | `RECOVER` | 0.3 m/s | 0.0 m/s | Raised (45 deg) |
 
----
-
 ## Package Structure
 
 ```
@@ -181,8 +162,6 @@ forward_clear_ep/
 +-- setup.cfg
 +-- README.md
 ```
-
----
 
 ## Nodes
 
@@ -218,8 +197,6 @@ Actuates the plow arm in sync with FSM state changes. Lowers on `AVOID`, raises 
 | Pub | `/arm/command` | `std_msgs/String` |
 | Pub | `/arm/joint_target` | `std_msgs/Float32` |
 
----
-
 ## Dependencies
 
 ```
@@ -230,11 +207,9 @@ launch   launch_ros
 
 ```bash
 sudo apt install ros-humble-cv-bridge python3-opencv python3-numpy
-# Optional -- for YOLOv8 evaluation
+# Optional: for YOLOv8 evaluation
 pip install ultralytics
 ```
-
----
 
 ## Build and Run
 
@@ -263,18 +238,14 @@ ros2 run forward_clear_ep planner_node
 ros2 run forward_clear_ep arm_plow
 ```
 
----
-
 ## CoppeliaSim Setup
 
 1. Open the `.ttt` scene in CoppeliaSim 4.4+.
 2. Enable the `sim_ros2_interface` plugin (ships with CoppeliaSim 4.4+).
 3. Verify: camera publishes `/camera/image_raw`, robot subscribes `/cmd_vel`.
-4. Run `ros2 launch forward_clear_ep advanced.launch.py` -- the robot starts immediately.
+4. Run `ros2 launch forward_clear_ep advanced.launch.py` and the robot starts immediately.
 
-To swap to a depth sensor for real-world deployment: replace the camera driver node and remap `/camera/image_raw` -- no changes to the detection or planning nodes are required.
-
----
+To swap to a depth sensor for real-world deployment: replace the camera driver node and remap `/camera/image_raw`. No changes to the detection or planning nodes are required.
 
 ## Parameters
 
@@ -287,12 +258,10 @@ To swap to a depth sensor for real-world deployment: replace the camera driver n
 | `image_width` | both | 640 | Camera image width (px), used for centroid midpoint calculation |
 | `debug_image` | vision_detector | true | Publish annotated debug image to `/debug/image` |
 
----
-
 ## Results and Findings
 
 **Detection:**
-The HSV pipeline achieves sub-20 ms latency per frame, well within the 50 ms budget of the 20 Hz control loop. YOLOv8 was evaluated as an alternative -- it correctly classifies obstacle shape and colour without hand-tuned HSV thresholds, but at ~80 ms/frame on CPU it exceeds the control loop budget. YOLOv8 is recommended for scenarios requiring shape-level classification or operation under variable lighting where HSV tuning is impractical.
+The HSV pipeline achieves sub-20 ms latency per frame, well within the 50 ms budget of the 20 Hz control loop. YOLOv8 was evaluated as an alternative: it correctly classifies obstacle shape and colour without hand-tuned HSV thresholds, but at ~80 ms/frame on CPU it exceeds the control loop budget. YOLOv8 is recommended for scenarios requiring shape-level classification or operation under variable lighting where HSV tuning is impractical.
 
 **Motion planning:**
 The FSM achieved zero full stops across all simulation runs. Holonomic motion during AVOID (simultaneous forward + lateral velocity) keeps the robot progressing along the track while clearing. Consecutive AVOID-RECOVER cycles were validated for multi-obstacle tracks with no instability.
@@ -300,12 +269,10 @@ The FSM achieved zero full stops across all simulation runs. Holonomic motion du
 **Scalability:**
 The topic-based ROS 2 architecture decouples detection from planning. Swapping HSV for YOLOv8, or a camera for a depth sensor, requires no changes to `planner_node` or `arm_plow`. This design is production-ready for real-world deployment with more capable hardware.
 
----
+## Related
 
-## Author
+[yolov8-onnx-infer](https://github.com/Nawfal-AI/yolov8-onnx-infer) is a direct production upgrade of the `vision_detector.py` node in this project. It reimplements the same detector interface in C++ using ONNX Runtime, publishes on the same `/obstacle_detected` and `/obstacle_centroid` topics, and adds latency instrumentation. The planner and arm nodes require zero changes to work with the C++ node.
 
-**Nawfal Abdul Malick**
-MSc Artificial Intelligence, Universita della Svizzera italiana (USI), 2024-2026
-[GitHub](https://github.com/Nawfal-AI) · [LinkedIn](https://linkedin.com/in/nawfal-abdul-malick)
+## License
 
-*Course: Robotics*
+Apache 2.0
